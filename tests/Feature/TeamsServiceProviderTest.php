@@ -26,7 +26,7 @@ it('never auto-loads its migrations', function (): void {
 it('publishes every migration timestamp-injected under the teams-migrations tag', function (): void {
     $paths = ServiceProvider::pathsToPublish(TeamsServiceProvider::class, 'teams-migrations');
 
-    expect($paths)->toHaveCount(8);
+    expect($paths)->toHaveCount(9);
 
     $destinations = array_values(array_map(
         static fn (string $target): string => basename($target),
@@ -36,7 +36,7 @@ it('publishes every migration timestamp-injected under the teams-migrations tag'
     sort($destinations);
 
     foreach ($destinations as $destination) {
-        expect($destination)->toMatch('/^\d{4}_\d{2}_\d{2}_\d{6}_000\d_(create|add)_\w+_table\.php$/');
+        expect($destination)->toMatch('/^\d{4}_\d{2}_\d{2}_\d{6}_000\d_((create|add)_\w+_table|change_\w+)\.php$/');
     }
 
     // The published timestamps preserve the dependency order — teams first, and
@@ -55,6 +55,7 @@ it('publishes every migration timestamp-injected under the teams-migrations tag'
         '0006_create_team_role_overrides_table.php',
         '0007_add_parent_id_to_teams_table.php',
         '0008_add_starts_at_to_team_members_table.php',
+        '0009_change_expiry_columns_to_datetime.php',
     ]);
 });
 

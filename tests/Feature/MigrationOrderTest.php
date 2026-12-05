@@ -10,7 +10,8 @@ use RoundlyConsulting\Teams\Tests\User;
 use RoundlyConsulting\Testing\Database\DriverMatrix;
 
 /**
- * M + P + R for the six team tables and the additive nesting migration.
+ * M + P + R for the six team tables, the additive nesting and start-date migrations and the
+ * expiry-type change.
  *
  * This file replaces ~150 lines of hand-rolled reinvention: the suite published its own
  * migrations into a temp directory, built its own throwaway database, ran `migrate` against
@@ -58,7 +59,7 @@ it('has a runnable migration order', function () use ($migrations): void {
 /**
  * P — the publish-only guards. The fleet publishes migrations timestamped rather than
  * auto-loading them; doing both runs both copies and dies on a duplicate table (bug #5, on
- * three packages). `count: 7` pins the file count so neither check can pass over an empty or
+ * three packages). `count: 9` pins the file count so neither check can pass over an empty or
  * relocated directory.
  */
 it('never auto-loads its migrations — the host publishes them', function (): void {
@@ -66,18 +67,18 @@ it('never auto-loads its migrations — the host publishes them', function (): v
 });
 
 it('publishes every migration timestamp-injected into the host', function (): void {
-    expect(TeamsServiceProvider::class)->toPublishMigrationsTimestamped('teams-migrations', 8);
+    expect(TeamsServiceProvider::class)->toPublishMigrationsTimestamped('teams-migrations', 9);
 });
 
 /**
  * R — the real-engine proof, and the whole point of this row. The deleted local version ran
  * the published files against a throwaway SQLite database — the one engine that cannot fail
- * this class of check — and openly said so. `migrations: 8` pins the count, and the
+ * this class of check — and openly said so. `migrations: 9` pins the count, and the
  * expectation additionally fails a set that "applies cleanly" while creating no tables (an
  * empty `up()` otherwise passes and proves nothing).
  */
 it('applies its migrations on postgres', function () use ($migrations): void {
-    expect($migrations)->toApplyOnConnection('pgsql', migrations: 8);
+    expect($migrations)->toApplyOnConnection('pgsql', migrations: 9);
 })->skip(fn (): bool => ! test()->connectionAvailable('pgsql'), 'no postgres connection available');
 
 /**

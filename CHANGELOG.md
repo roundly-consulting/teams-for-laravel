@@ -11,6 +11,7 @@ All notable changes to `teams-for-laravel` are documented in this file. The form
 - Two concurrent team moves can no longer close a hierarchy cycle (B under C while D goes under A, from A under B and C under D). The nesting guard's ancestor walk now locks every team on the new parent's chain, and `MoveTeamAction` retries a deadlocked move (three attempts), which then fails with `TeamHierarchyException`.
 - Requesting to join is atomic: `RequestToJoinAction` runs the pending lookup, the create, `JoinRequestCreated`, the auto-approval and the approvals round in one transaction on a locked team row. A failing auto-approval (a full team) or listener no longer leaves a pending request behind, and two concurrent requests for a team leave one pending row.
 - A pending join request past its `expires_at` can no longer be approved or denied before the expiry sweep marks it: `ApproveJoinRequestAction` and `DenyJoinRequestAction` claim only a request with no expiry or one still ahead, and throw `JoinRequestNotPendingException` otherwise (no member is added).
+- Expiry and start dates past 2038 no longer fail on MySQL. The new migration `0009_change_expiry_columns_to_datetime` turns `team_invites.expires_at`, `team_members.expires_at`, `team_members.starts_at` and `team_join_requests.expires_at` from `TIMESTAMP` into `DATETIME`, keeping nullability and indexes (no change on PostgreSQL or SQLite). Publish it with `php artisan vendor:publish --tag=teams-migrations` and run `php artisan migrate`.
 
 ## 2.4.0 - 2026-11-13
 

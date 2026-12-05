@@ -139,3 +139,31 @@ it('rolls the request back to pending when adding the member fails', function ()
 
     expect($request->fresh()?->status)->toBe(JoinRequestStatus::Pending);
 });
+
+it('refuses to approve a pending request past its expiry', function (): void {
+    Event::fake(JoinRequestApproved::class);
+
+    $team = Team::factory()->create();
+    $user = User::create();
+    $request = pendingRequest($team, $user);
+    $request->forceFill(['expires_at' => now()->subMinute()])->save();
+
+    expect(fn () => app(ApproveJoinRequestAction::class)->execute($request, new RespondToJoinRequestData(responder: User::create())))
+        ->toThrow(JoinRequestNotPendingException::class);
+
+    expect($team->hasMember($user))->toBeFalse()
+        ->and($request->fresh()?->status)->toBe(JoinRequestStatus::Pending);
+
+    Event::assertNotDispatched(JoinRequestApproved::class);
+});
+
+it('still approves a pending request whose expiry is ahead', function (): void {
+    $team = Team::factory()->create();
+    $user = User::create();
+    $request = pendingRequest($team, $user);
+    $request->forceFill(['expires_at' => now()->addDay()])->save();
+
+    app(ApproveJoinRequestAction::class)->execute($request, new RespondToJoinRequestData(responder: User::create()));
+
+    expect($team->hasMember($user))->toBeTrue();
+});

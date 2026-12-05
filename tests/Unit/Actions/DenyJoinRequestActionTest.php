@@ -64,3 +64,19 @@ it('cannot deny a stale copy of a request that was approved meanwhile', function
     expect($request->fresh()?->status)->toBe(JoinRequestStatus::Approved)
         ->and($team->hasMember($user))->toBeTrue();
 });
+
+it('refuses to deny a pending request past its expiry', function (): void {
+    Event::fake(JoinRequestDenied::class);
+
+    $request = JoinRequest::factory()->create([
+        'status' => JoinRequestStatus::Pending,
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    expect(fn () => app(DenyJoinRequestAction::class)->execute($request, new RespondToJoinRequestData(responder: User::create())))
+        ->toThrow(JoinRequestNotPendingException::class);
+
+    expect($request->fresh()?->status)->toBe(JoinRequestStatus::Pending);
+
+    Event::assertNotDispatched(JoinRequestDenied::class);
+});

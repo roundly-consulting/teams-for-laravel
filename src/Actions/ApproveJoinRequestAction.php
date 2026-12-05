@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace RoundlyConsulting\Teams\Actions;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use RoundlyConsulting\Options\Facades\Options;
 use RoundlyConsulting\Teams\DataTransferObjects\AddMemberData;
@@ -31,7 +32,10 @@ final readonly class ApproveJoinRequestAction
      * member add, so a refused add (seat cap) leaves the request pending. A
      * requester who already holds an active membership keeps it unchanged.
      *
-     * @throws JoinRequestNotPendingException when the request was already resolved
+     * A pending request past its `expires_at` counts as resolved even before the
+     * expiry sweep marks it: the claim requires no expiry or one still ahead.
+     *
+     * @throws JoinRequestNotPendingException when the request was already resolved or has expired
      */
     public function execute(JoinRequest $request, RespondToJoinRequestData $data): Member
     {
@@ -39,6 +43,7 @@ final readonly class ApproveJoinRequestAction
             $claimed = $request->newQuery()
                 ->whereKey($request->getKey())
                 ->where('status', JoinRequestStatus::Pending->value)
+                ->where(static fn (Builder $query): Builder => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
                 ->update([
                     'status' => JoinRequestStatus::Approved->value,
                     'responded_by_type' => $data->responder->getMorphClass(),

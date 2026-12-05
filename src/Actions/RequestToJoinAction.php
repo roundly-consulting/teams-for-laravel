@@ -20,6 +20,7 @@ use RoundlyConsulting\Teams\Models\JoinRequest;
 use RoundlyConsulting\Teams\Options\DefaultMemberRole;
 use RoundlyConsulting\Teams\Options\JoinPolicy as JoinPolicyOption;
 use RoundlyConsulting\Teams\Options\RequireApprovalToJoin;
+use RoundlyConsulting\Teams\Support\TeamModel;
 use RoundlyConsulting\Teams\Support\TeamsConfig;
 
 final readonly class RequestToJoinAction
@@ -42,8 +43,24 @@ final readonly class RequestToJoinAction
      * When approvers are staged and teams.approvals.enabled is on, a request left
      * pending is routed through the approvals engine; the
      * SyncJoinRequestStatusFromApproval listener mirrors the decision back.
+     *
+     * The whole flow (the pending lookup, the create, JoinRequestCreated, the
+     * auto-approval and the approvals round) is one transaction on a locked team row:
+     * a failure anywhere (a full team on auto-approval, a throwing listener) leaves no
+     * request behind, and two concurrent calls for a team leave one pending row.
      */
     public function execute(RequestToJoinData $data): JoinRequest
+    {
+        return $data->team->getConnection()->transaction(function () use ($data): JoinRequest {
+            // Two concurrent requests for the same team queue up here, so the second sees
+            // the first one's pending row instead of creating its own.
+            TeamModel::query()->withTrashed()->whereKey($data->team->getKey())->lockForUpdate()->first();
+
+            return $this->open($data);
+        });
+    }
+
+    private function open(RequestToJoinData $data): JoinRequest
     {
         /** @var JoinPolicy $policy */
         $policy = Options::get(JoinPolicyOption::class, $data->team);

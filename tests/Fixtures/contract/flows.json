@@ -1,0 +1,161 @@
+{
+    "create": {
+        "owner_role": "owner",
+        "owned": true,
+        "members": 1,
+        "is_public": false
+    },
+    "invite": {
+        "role": "user",
+        "uses": 0,
+        "max_uses": 1,
+        "code_length": 32,
+        "email": null,
+        "expires_in_seconds": 604800
+    },
+    "accept_single_use": {
+        "ok": {
+            "role": "user",
+            "linked_to_invite": true,
+            "uses": 1,
+            "trashed": true,
+            "bob_role": "user"
+        }
+    },
+    "accept_consumed": {
+        "error": "The invite \"{code}\" has reached its usage limit."
+    },
+    "find_consumed_code": true,
+    "targeted_email": "jane@acme.test",
+    "accept_wrong_email": {
+        "error": "This invite is addressed to \"jane@acme.test\"."
+    },
+    "accept_no_email": {
+        "error": "This invite is addressed to \"jane@acme.test\"."
+    },
+    "accept_matching_email": {
+        "ok": "user"
+    },
+    "accept_as_active_member": {
+        "ok": {
+            "role": "user",
+            "uses": 0,
+            "remaining": 2
+        }
+    },
+    "accept_expired": {
+        "error": "The invite \"{code}\" has expired."
+    },
+    "revoke": true,
+    "accept_revoked": {
+        "error": "Invite #{id} is no longer available."
+    },
+    "pending_invites": [
+        "admin"
+    ],
+    "change_role": {
+        "ok": "admin"
+    },
+    "change_role_stranger": {
+        "error": "The given model is not a member of team #{id}."
+    },
+    "permissions": {
+        "admin_has_anything": true,
+        "user_has_nothing": false,
+        "owner_role_unregistered": false,
+        "bob_is_admin": true,
+        "dave_is_admin": false
+    },
+    "add_over_seat_cap": {
+        "error": "This team has reached its seat limit (3 seats)."
+    },
+    "re_add_within_cap": {
+        "ok": "admin"
+    },
+    "request_default_policy": {
+        "status": "pending",
+        "message": "Hi"
+    },
+    "request_again": true,
+    "approve": {
+        "ok": {
+            "role": "member",
+            "status": "approved",
+            "responded": true,
+            "erin_role": "member"
+        }
+    },
+    "approve_again": {
+        "error": "Join request #{id} has already been resolved."
+    },
+    "request_open_policy": {
+        "ok": {
+            "status": "approved",
+            "frank_role": "member"
+        }
+    },
+    "request_open_policy_other_role": {
+        "ok": {
+            "status": "pending",
+            "grace_role": null
+        }
+    },
+    "deny": {
+        "ok": "denied"
+    },
+    "deny_again": {
+        "error": "Join request #{id} has already been resolved."
+    },
+    "request_invite_only": {
+        "error": "This team is invite-only and does not accept join requests."
+    },
+    "request_as_member": {
+        "error": "The given model is already a member of team #{id}."
+    },
+    "remove": true,
+    "remove_again": false,
+    "revive": {
+        "ok": {
+            "role": "user",
+            "meta": {
+                "source": "revive"
+            },
+            "trashed": false
+        }
+    },
+    "transfer": {
+        "ok": {
+            "previous_owner_role": "admin",
+            "new_owner_role": "owner",
+            "owned_by_new": true
+        }
+    },
+    "switch_non_member": {
+        "error": "The user is not an active member of team #{id}."
+    },
+    "switch_member": {
+        "ok": {
+            "current_is_team": true,
+            "multiple": 1
+        }
+    },
+    "set_many_with_outsider": {
+        "error": "The user is not an active member of team #{id}."
+    },
+    "context_after_refusal": true,
+    "run_as": {
+        "inside": true,
+        "restored": true
+    },
+    "without_context": {
+        "inside": true,
+        "restored": true
+    },
+    "active_members": [
+        "admin",
+        "admin",
+        "member",
+        "member",
+        "owner"
+    ]
+}

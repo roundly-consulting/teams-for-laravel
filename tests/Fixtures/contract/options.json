@@ -1,0 +1,32 @@
+{
+    "defaults": {
+        "join_policy": "request",
+        "max_seats": null,
+        "default_member_role": null,
+        "require_approval_to_join": false
+    },
+    "stored": [
+        {
+            "key": "DefaultMemberRole",
+            "value": "editor"
+        },
+        {
+            "key": "JoinPolicy",
+            "value": "invite_only"
+        },
+        {
+            "key": "MaxSeats",
+            "value": "5"
+        },
+        {
+            "key": "RequireApprovalToJoin",
+            "value": "1"
+        }
+    ],
+    "after_clearing": [
+        "DefaultMemberRole",
+        "JoinPolicy",
+        "MaxSeats",
+        "RequireApprovalToJoin"
+    ]
+}

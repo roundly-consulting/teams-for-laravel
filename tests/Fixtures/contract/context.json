@@ -1,0 +1,28 @@
+{
+    "one_team": {
+        "roundly-teams.context.keys": [
+            7
+        ],
+        "roundly-teams.context.multiple": false
+    },
+    "several_teams_with_actor": {
+        "roundly-teams.context.keys": [
+            7,
+            9
+        ],
+        "roundly-teams.context.multiple": true,
+        "roundly-teams.context.actor": {
+            "type": "user",
+            "id": 3
+        }
+    },
+    "empty_set": {
+        "roundly-teams.context.keys": [],
+        "roundly-teams.context.multiple": true,
+        "roundly-teams.context.actor": {
+            "type": "user",
+            "id": 3
+        }
+    },
+    "cleared": []
+}

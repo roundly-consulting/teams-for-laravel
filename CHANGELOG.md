@@ -6,6 +6,10 @@ All notable changes to `teams-for-laravel` are documented in this file. The form
 
 ## Unreleased
 
+### Fixed
+
+- Two concurrent team moves can no longer close a hierarchy cycle (B under C while D goes under A, from A under B and C under D). The nesting guard's ancestor walk now locks every team on the new parent's chain, and `MoveTeamAction` retries a deadlocked move (three attempts), which then fails with `TeamHierarchyException`.
+
 ## 2.4.0 - 2026-11-13
 
 ### Added

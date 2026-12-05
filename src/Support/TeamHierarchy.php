@@ -25,6 +25,13 @@ final class TeamHierarchy
      * Reject a parent change that nesting is off for, that closes a cycle, or that puts
      * any team of the moved subtree deeper than `teams.nesting.max_depth`. Runs on every
      * team save; a save that does not touch the parent costs nothing.
+     *
+     * The walk up from the new parent locks every team on the chain (`FOR UPDATE`). Inside
+     * a transaction (MoveTeamAction runs one) a concurrent move that touches the same chain
+     * waits for this one to commit and then sees its parent change, so two moves that are
+     * each fine alone (B under C while D goes under A, from A under B and C under D) cannot
+     * both commit into a ring. If they lock in opposite orders the engine aborts one as a
+     * deadlock, and MoveTeamAction retries it into the cycle check.
      */
     public static function guard(Team $team): void
     {
@@ -193,9 +200,13 @@ final class TeamHierarchy
         return $height;
     }
 
+    /**
+     * A locking read: the guard's ancestor walk holds every team it passes until the
+     * surrounding transaction ends, so the chain it checked cannot change under it.
+     */
     private static function parentKeyOf(string $key): mixed
     {
-        return TeamModel::query()->withTrashed()->whereKey($key)->value(self::PARENT_COLUMN);
+        return TeamModel::query()->withTrashed()->whereKey($key)->lockForUpdate()->value(self::PARENT_COLUMN);
     }
 
     private static function stringKey(mixed $key): string

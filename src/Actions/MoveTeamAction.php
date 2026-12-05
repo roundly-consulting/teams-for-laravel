@@ -14,8 +14,12 @@ use RoundlyConsulting\Teams\Support\TeamModel;
  * `teams.nesting.enabled`; a cycle or a subtree pushed past `teams.nesting.max_depth`
  * throws TeamHierarchyException and changes nothing.
  *
- * Both rows are locked for the transaction, so two concurrent moves that would each be
- * fine alone (A under B, B under A) cannot both commit into a cycle.
+ * The team, the new parent and every ancestor of the new parent (the guard's walk) are
+ * locked for the transaction, so two concurrent moves that would each be fine alone (A
+ * under B and B under A, or a ring through four teams) cannot both commit into a cycle:
+ * the later one waits, then sees the earlier one's parent change. Two such moves that lock
+ * in opposite orders deadlock; the engine aborts one, the transaction runs it again (up to
+ * three attempts), and the retry fails the cycle check.
  */
 final readonly class MoveTeamAction
 {
@@ -41,6 +45,6 @@ final readonly class MoveTeamAction
             TeamMoved::dispatch($team, $parent, is_int($previous) || is_string($previous) ? $previous : null);
 
             return $team;
-        });
+        }, 3);
     }
 }

@@ -6,6 +6,8 @@ All notable changes to `teams-for-laravel` are documented in this file. The form
 
 ## Unreleased
 
+## 2.5.0 - 2026-12-16
+
 ### Added
 
 - `Team::ownerCanAct(Model $owner)`: whether the recorded owner may act as the owner right now — the team is not trashed and the owner still holds an active membership in it. `isOwnedBy()` stays the stored fact.

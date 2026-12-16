@@ -28,10 +28,10 @@
     "find_consumed_code": true,
     "targeted_email": "jane@acme.test",
     "accept_wrong_email": {
-        "error": "This invite is addressed to \"jane@acme.test\"."
+        "error": "This invite is addressed to a different email address."
     },
     "accept_no_email": {
-        "error": "This invite is addressed to \"jane@acme.test\"."
+        "error": "This invite is addressed to a different email address."
     },
     "accept_matching_email": {
         "ok": "user"

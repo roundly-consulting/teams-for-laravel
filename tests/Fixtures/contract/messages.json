@@ -2,7 +2,7 @@
     "en": {
         "already_member": "The given model is already a member of team #7.",
         "invite_expired": "The invite \"Xy7pQ2\" has expired.",
-        "invite_email_mismatch": "This invite is addressed to \"jane@acme.test\".",
+        "invite_email_mismatch": "This invite is addressed to a different email address.",
         "invite_exhausted": "The invite \"Xy7pQ2\" has reached its usage limit.",
         "invite_not_found": "No invite was found for the code \"Xy7pQ2\".",
         "invite_team_missing": "The team of invite #12 no longer exists.",
@@ -39,7 +39,7 @@
     "sk": {
         "already_member": "Zadaný model je už členom tímu #7.",
         "invite_expired": "Platnosť pozvánky „Xy7pQ2“ vypršala.",
-        "invite_email_mismatch": "Táto pozvánka je určená pre „jane@acme.test“.",
+        "invite_email_mismatch": "Táto pozvánka je určená pre inú e-mailovú adresu.",
         "invite_exhausted": "Pozvánka „Xy7pQ2“ dosiahla limit použití.",
         "invite_not_found": "Pre kód „Xy7pQ2“ sa nenašla žiadna pozvánka.",
         "invite_team_missing": "Tím pozvánky #12 už neexistuje.",

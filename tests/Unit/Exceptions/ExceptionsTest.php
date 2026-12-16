@@ -24,7 +24,8 @@ it('builds an email mismatch exception with a translated message', function () {
 
     expect($exception)
         ->toBeInstanceOf(TeamsException::class)
-        ->and($exception->getMessage())->toBe('This invite is addressed to "jane@acme.test".');
+        ->and($exception->getMessage())->toBe('This invite is addressed to a different email address.')
+        ->and($exception->getMessage())->not->toContain('jane@acme.test');
 });
 
 it('resolves the invite-only refusal in the current locale', function (): void {

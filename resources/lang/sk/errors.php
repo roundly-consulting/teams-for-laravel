@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'already_member' => 'Zadaný model je už členom tímu #:team.',
     'invite_expired' => 'Platnosť pozvánky „:code“ vypršala.',
-    'invite_email_mismatch' => 'Táto pozvánka je určená pre „:email“.',
+    'invite_email_mismatch' => 'Táto pozvánka je určená pre inú e-mailovú adresu.',
     'invite_exhausted' => 'Pozvánka „:code“ dosiahla limit použití.',
     'invite_not_found' => 'Pre kód „:code“ sa nenašla žiadna pozvánka.',
     'invite_team_missing' => 'Tím pozvánky #:id už neexistuje.',

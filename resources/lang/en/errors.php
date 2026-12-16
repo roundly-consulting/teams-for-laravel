@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'already_member' => 'The given model is already a member of team #:team.',
     'invite_expired' => 'The invite ":code" has expired.',
-    'invite_email_mismatch' => 'This invite is addressed to ":email".',
+    'invite_email_mismatch' => 'This invite is addressed to a different email address.',
     'invite_exhausted' => 'The invite ":code" has reached its usage limit.',
     'invite_not_found' => 'No invite was found for the code ":code".',
     'invite_team_missing' => 'The team of invite #:id no longer exists.',

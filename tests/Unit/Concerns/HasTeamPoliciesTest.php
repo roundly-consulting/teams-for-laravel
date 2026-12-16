@@ -28,8 +28,33 @@ it('grants every ability to the owner via before()', function (): void {
         'owner_type' => $owner->getMorphClass(),
         'owner_id' => $owner->getKey(),
     ]);
+    $team->addMember($owner, 'admin');
 
     expect(teamPolicy()->before($owner, 'update', $team))->toBeTrue();
+});
+
+it('falls through before() for an owner who is no longer a member', function (): void {
+    $owner = User::create();
+    $team = Team::factory()->create([
+        'owner_type' => $owner->getMorphClass(),
+        'owner_id' => $owner->getKey(),
+    ]);
+    $team->addMember($owner, 'admin');
+    $team->removeMember($owner);
+
+    expect(teamPolicy()->before($owner, 'update', $team))->toBeNull();
+});
+
+it('falls through before() for the owner of a trashed team', function (): void {
+    $owner = User::create();
+    $team = Team::factory()->create([
+        'owner_type' => $owner->getMorphClass(),
+        'owner_id' => $owner->getKey(),
+    ]);
+    $team->addMember($owner, 'admin');
+    $team->delete();
+
+    expect(teamPolicy()->before($owner, 'update', $team))->toBeNull();
 });
 
 it('falls through before() for a non-owner', function (): void {

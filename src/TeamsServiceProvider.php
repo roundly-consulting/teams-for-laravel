@@ -298,14 +298,15 @@ final class TeamsServiceProvider extends PackageServiceProvider
 
             $team = $arguments[0] ?? null;
 
-            if (! $team instanceof Team) {
+            // A trashed team grants nothing; the host's own policies still decide.
+            if (! $team instanceof Team || $team->trashed()) {
                 return null;
             }
 
             $permission = Str::after($ability, $prefix.'.');
 
             if ($permission === $ownerAbility) {
-                return $team->isOwnedBy($user) ?: null;
+                return $team->ownerCanAct($user) ?: null;
             }
 
             // `?: null` — a "no" must fall through to the host's own policies, not deny.

@@ -12,9 +12,12 @@ use RoundlyConsulting\Teams\Models\Team;
  */
 trait HasTeamPolicies
 {
+    /**
+     * The owner of a live team who is still an active member of it — see Team::ownerCanAct().
+     */
     protected function owns(Model $user, Team $team): bool
     {
-        return $team->isOwnedBy($user);
+        return $team->ownerCanAct($user);
     }
 
     protected function allows(Model $user, Team $team, string $permission): bool

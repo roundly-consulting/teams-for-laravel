@@ -126,10 +126,28 @@ class Team extends Model implements Connectable
         return $this->morphTo('owner');
     }
 
+    /**
+     * Whether `$owner` is recorded as this team's owner — the stored fact only. For "may act
+     * as the owner", use ownerCanAct().
+     */
     public function isOwnedBy(Model $owner): bool
     {
         return $this->owner_type === $owner->getMorphClass()
             && (string) $this->owner_id === (string) $owner->getKey();
+    }
+
+    /**
+     * Whether `$owner` may act as this team's owner right now: the recorded owner of a team
+     * that is not trashed, who still holds an active membership in it. An owner removed as a
+     * member, or the owner of a trashed team, gets nothing — the gate and team policies agree
+     * with the team context middleware, which already refuses them.
+     */
+    public function ownerCanAct(Model $owner): bool
+    {
+        return $this->exists
+            && ! $this->trashed()
+            && $this->isOwnedBy($owner)
+            && $this->hasActiveMember($owner);
     }
 
     /**

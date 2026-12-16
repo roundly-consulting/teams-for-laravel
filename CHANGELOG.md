@@ -6,8 +6,13 @@ All notable changes to `teams-for-laravel` are documented in this file. The form
 
 ## Unreleased
 
+### Added
+
+- `Team::ownerCanAct(Model $owner)`: whether the recorded owner may act as the owner right now — the team is not trashed and the owner still holds an active membership in it. `isOwnedBy()` stays the stored fact.
+
 ### Changed
 
+- **Behaviour change:** the owner shortcut needs a live team and a live membership. The `Gate::before` owner ability (`teams.owner`) and `AbstractTeamPolicy::before()` / `HasTeamPolicies::owns()` no longer pass an owner who was removed as a member (or whose membership expired), nor the owner of a trashed team — the same people `SetTeamContext` already refused. The gate hook also grants no team permission on a trashed team (it falls through to the host's policies). An owner who must keep the shortcut needs a membership: `CreateTeamAction` adds one; teams built another way should `addMember($owner, …)`.
 - The invite-email-mismatch 403 (`InviteEmailMismatchException`) no longer names the invited address: whoever holds the code would learn it. It now reads "This invite is addressed to a different email address." (en + sk; the `:email` placeholder is gone from `teams::errors.invite_email_mismatch`).
 
 ### Fixed

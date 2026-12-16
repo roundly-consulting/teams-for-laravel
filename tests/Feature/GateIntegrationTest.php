@@ -48,6 +48,7 @@ it('authorizes the owner ability for the owner only', function () {
         'owner_type' => $owner->getMorphClass(),
         'owner_id' => $owner->getKey(),
     ]);
+    $team->addMember($owner, 'admin');
 
     expect(Gate::forUser($owner)->allows('teams.owner', $team))->toBeTrue()
         ->and(Gate::forUser($other)->allows('teams.owner', $team))->toBeFalse();
@@ -57,4 +58,47 @@ it('falls through the owner branch when no team is passed', function () {
     $user = User::create();
 
     expect(Gate::forUser($user)->allows('teams.owner'))->toBeFalse();
+});
+
+it('refuses the owner ability to an owner who is no longer a member', function () {
+    $owner = User::create();
+    $team = Team::factory()->create([
+        'owner_type' => $owner->getMorphClass(),
+        'owner_id' => $owner->getKey(),
+    ]);
+
+    expect(Gate::forUser($owner)->allows('teams.owner', $team))->toBeFalse();
+
+    $team->addMember($owner, 'admin');
+    expect(Gate::forUser($owner)->allows('teams.owner', $team))->toBeTrue();
+
+    $team->removeMember($owner);
+    expect(Gate::forUser($owner)->allows('teams.owner', $team))->toBeFalse();
+});
+
+it('refuses the owner ability to an owner whose membership expired', function () {
+    $owner = User::create();
+    $team = Team::factory()->create([
+        'owner_type' => $owner->getMorphClass(),
+        'owner_id' => $owner->getKey(),
+    ]);
+    $team->addMember($owner, 'admin', expiresAt: now()->subMinute());
+
+    expect(Gate::forUser($owner)->allows('teams.owner', $team))->toBeFalse();
+});
+
+it('grants nothing on a trashed team', function () {
+    $owner = User::create();
+    $manager = User::create();
+    $team = Team::factory()->create([
+        'owner_type' => $owner->getMorphClass(),
+        'owner_id' => $owner->getKey(),
+    ]);
+    $team->addMember($owner, 'admin');
+    $team->addMember($manager, 'manager');
+
+    $team->delete();
+
+    expect(Gate::forUser($owner)->allows('teams.owner', $team))->toBeFalse()
+        ->and(Gate::forUser($manager)->allows('teams.manage-billing', $team))->toBeFalse();
 });

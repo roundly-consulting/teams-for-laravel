@@ -6,6 +6,12 @@ All notable changes to `teams-for-laravel` are documented in this file. The form
 
 ## Unreleased
 
+## 2.5.1 - 2026-12-17
+
+### Fixed
+
+- The `@teamOwner` Blade directive follows the same rule as the owner shortcut (`Team::ownerCanAct()`): it no longer renders for an owner who was removed as a member, whose membership expired, or who owns a trashed team.
+
 ## 2.5.0 - 2026-12-16
 
 ### Added

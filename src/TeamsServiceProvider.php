@@ -328,7 +328,8 @@ final class TeamsServiceProvider extends PackageServiceProvider
         $this->registerBladeIf('teamOwner', function (Team $team, ?Model $member = null): bool {
             $member ??= auth()->user();
 
-            return $member instanceof Model && $team->isOwnedBy($member);
+            // Same rule as the owner shortcut: a live team and a live membership.
+            return $member instanceof Model && $team->ownerCanAct($member);
         });
     }
 
